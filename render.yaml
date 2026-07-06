@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: warehouse-order-automation-api
+    runtime: python
+    rootDir: backend
+    region: oregon
+    plan: starter
+    numInstances: 1
+    buildCommand: "uv sync --locked"
+    startCommand: "uv run uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1"
+    disk:
+      name: warehouse-order-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: RESET_TOKEN
+        sync: false

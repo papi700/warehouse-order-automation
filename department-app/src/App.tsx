@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { apiUrl } from './config'
 
 type DepartmentId = 'meat' | 'deli' | 'grocery'
 type ItemStatus = 'filled' | 'missing' | 'pending'
@@ -57,7 +58,6 @@ type ToastState = {
   message: string
 } | null
 
-const API_BASE = 'http://127.0.0.1:8000/api/v1'
 const terminalStatuses = new Set(['filled', 'missing', 'completed', 'unavailable'])
 
 const departments: Record<DepartmentId, DepartmentConfig> = {
@@ -541,7 +541,7 @@ export default function App() {
 
   const loadOrders = async () => {
     try {
-      const res = await fetch(`${API_BASE}/orders/`)
+      const res = await fetch(apiUrl('/orders/'))
       if (!res.ok) throw new Error(`Failed to load orders: ${res.status}`)
       setOrders(normalizeOrders(await res.json()))
       setLoadError('')
@@ -618,7 +618,7 @@ export default function App() {
         }),
       }
 
-      const res = await fetch(`${API_BASE}/orders/${activeOrder.orderId}/items`, {
+      const res = await fetch(apiUrl(`/orders/${activeOrder.orderId}/items`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

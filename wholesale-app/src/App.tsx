@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import { generateInvoiceDraft } from './api/orders'
 import { getInvoiceDrafts, markInvoicePrinted, type InvoiceDraft } from './api/invoices'
+import { apiUrl, wsUrl } from './config'
 import InvoiceDraftEditorPage from './pages/InvoiceDraftEditorPage'
 
 const getInitials = (name: string) => {
@@ -186,7 +187,7 @@ function DashboardApp() {
 
   const loadOrders = async () => {
     try {
-      setOrders(normalizeOrders(await fetchJson('http://127.0.0.1:8000/api/v1/orders')))
+      setOrders(normalizeOrders(await fetchJson(apiUrl('/orders'))))
     } catch (err) {
       console.error('Failed to fetch orders:', err)
     }
@@ -213,7 +214,7 @@ function DashboardApp() {
     }
     setIsLoadingOrder(true)
     try {
-      setLiveOrder(await fetchJson(`http://127.0.0.1:8000/api/v1/orders/${orderId}`))
+      setLiveOrder(await fetchJson(apiUrl(`/orders/${orderId}`)))
     } catch (err) {
       console.error('Failed to load order:', err)
       setLiveOrder(null)
@@ -291,7 +292,7 @@ function DashboardApp() {
   }, [orders.length])
 
   useEffect(() => {
-    const ws = new WebSocket('ws://127.0.0.1:8000/api/v1/orders/ws')
+    const ws = new WebSocket(wsUrl('/orders/ws'))
     ws.onopen = () => console.log('React connected to WebSocket')
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data)

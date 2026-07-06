@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getInvoiceDraft, markInvoicePrinted, updateInvoiceDraft, type InvoiceDraft, type InvoiceItem } from '../api/invoices'
+import { apiUrl, wsUrl } from '../config'
 
 type Props = {
   invoiceId: string
@@ -39,8 +40,6 @@ const focusCell = (rowIndex: number, column: string) => {
   input?.focus()
 }
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1'
-
 const parseStaleNotice = (value: unknown) => {
   if (!value) return null
   try {
@@ -77,7 +76,7 @@ export default function InvoiceDraftEditorPage({ invoiceId }: Props) {
 
   const checkSourceOrderFreshness = useCallback(async (sourceOrderId: string) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/orders/${sourceOrderId}`)
+      const res = await fetch(apiUrl(`/orders/${sourceOrderId}`))
       if (!res.ok) return
       const sourceOrder = await res.json()
       if (sourceOrder?.invoiceNeedsUpdate) {
@@ -111,7 +110,7 @@ export default function InvoiceDraftEditorPage({ invoiceId }: Props) {
   }, [checkSourceOrderFreshness, invoiceId])
 
   useEffect(() => {
-    const ws = new WebSocket('ws://127.0.0.1:8000/api/v1/orders/ws')
+    const ws = new WebSocket(wsUrl('/orders/ws'))
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data)

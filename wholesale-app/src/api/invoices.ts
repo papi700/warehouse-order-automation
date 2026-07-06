@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1'
+import { apiUrl } from '../config'
 
 export type InvoiceItem = {
   productCode: string
@@ -28,19 +28,19 @@ export type InvoiceDraft = {
 }
 
 export const getInvoiceDraft = async (invoiceId: string): Promise<InvoiceDraft> => {
-  const res = await fetch(`${API_BASE_URL}/invoices/${invoiceId}`)
+  const res = await fetch(apiUrl(`/invoices/${invoiceId}`))
   if (!res.ok) throw new Error(`Failed to load invoice ${invoiceId}: ${res.status}`)
   return res.json()
 }
 
 export const getInvoiceDrafts = async (): Promise<Record<string, InvoiceDraft>> => {
-  const res = await fetch(`${API_BASE_URL}/invoices`)
+  const res = await fetch(apiUrl('/invoices'))
   if (!res.ok) throw new Error(`Failed to load invoices: ${res.status}`)
   return res.json()
 }
 
 export const updateInvoiceDraft = async (invoiceId: string, patch: Partial<InvoiceDraft>): Promise<InvoiceDraft> => {
-  const res = await fetch(`${API_BASE_URL}/invoices/${invoiceId}`, {
+  const res = await fetch(apiUrl(`/invoices/${invoiceId}`), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),

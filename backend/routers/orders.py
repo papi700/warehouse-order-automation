@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status, WebSocket, WebSocketDiscon
 
 from  storage import load_data, save_data
 from  websocket.connection_manager import manager
+from config import is_allowed_origin
 from invoice_service import build_invoice_draft, is_invoice_ready, load_invoices, save_invoices, update_invoice_from_order
 
 router = APIRouter(prefix="/api/v1/orders", tags=["orders"])
@@ -129,6 +130,10 @@ def generate_invoice(order_id: str):
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
+    if not is_allowed_origin(websocket.headers.get("origin")):
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
     # 1. App 1 connects to the URL. 
     # We pass that connection to the Manager to put it on the "Guest List".
     await manager.connect(websocket)
