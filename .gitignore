@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+.venv/
+.venv_broken_*/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+.DS_Store
