@@ -63,6 +63,8 @@ const isShortedItem = (item: any) =>
   item?.status === 'short_picked' ||
   (item?.available !== false && Number(item?.actualQuantity) < Number(item?.orderedQuantity))
 
+const isPendingItem = (item: any) => !isTerminalItem(item)
+
 const isOrderReady = (order: any) => {
   const items = order?.items || []
   return Boolean(order?.invoiceReady) || (items.length > 0 && items.every(isTerminalItem))
@@ -127,14 +129,10 @@ const saveSeenOrderNotificationKeys = (keys: Set<string>) => {
 }
 
 const getOrderNotificationKey = (order: any) =>
-  `${order.id}:ready=${order.status === 'READY' && order.invoiceState !== 'generated' && order.invoiceState !== 'stale'}:${order.invoiceState}:${order.status}:${order.unavailable}:${order.shorted}:${order.completed}/${order.total}`
+  `${order.id}:new=${order.allPending}:${order.invoiceState}:${order.status}:${order.completed}/${order.total}`
 
 const orderNeedsOverviewNotification = (order: any) =>
-  (order.status === 'READY' && order.invoiceState !== 'generated' && order.invoiceState !== 'stale') ||
-  order.invoiceState === 'available' ||
-  order.invoiceState === 'stale' ||
-  order.unavailable > 0 ||
-  order.shorted > 0
+  order.allPending || order.invoiceState === 'stale'
 
 const normalizeOrders = (data: any) => {
   const entries = Array.isArray(data)
@@ -146,6 +144,7 @@ const normalizeOrders = (data: any) => {
     const completed = items.filter(isTerminalItem).length
     const unavailable = items.filter(isUnavailableItem).length
     const shorted = items.filter(isShortedItem).length
+    const allPending = items.length > 0 && items.every(isPendingItem)
     const waitingOn = items
       .filter((item: any) => !isTerminalItem(item))
       .map((item: any) => formatDepartment(item.department))
@@ -164,6 +163,7 @@ const normalizeOrders = (data: any) => {
       total: items.length,
       unavailable,
       shorted,
+      allPending,
       updated: 'Just now',
       invoiceState: getInvoiceState(order, isReady),
     }
@@ -351,6 +351,7 @@ function DashboardApp() {
     const totalItems = liveOrder.items?.length || 0
     const completedItems = liveOrder.items?.filter(isTerminalItem).length || 0
     const unavailableItems = liveOrder.items?.filter(isUnavailableItem).length || 0
+    const allPending = totalItems > 0 && liveOrder.items?.every(isPendingItem)
     const isReady = isOrderReady(liveOrder)
     const waitingDepts = [
       ...new Set(
@@ -370,6 +371,7 @@ function DashboardApp() {
       total: totalItems,
       unavailable: unavailableItems,
       updated: 'Just now',
+      allPending,
       invoiceState: getInvoiceState(liveOrder, isReady),
     }
 
